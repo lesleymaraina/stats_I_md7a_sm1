@@ -1,0 +1,470 @@
+---
+title: "Categorical Data Analysis: An Introduction"
+author: "<br><br><span style='font-size:25px;'><strong>Lesley Chapman Hannah, Ph.D., M.S.</strong></span><br>College of Graduate Studies<br>Northeast Ohio Medical University"
+format:
+  revealjs:
+    theme: simple
+    slide-number: true
+    chalkboard: true
+    transition: fade
+    navigation-mode: linear
+execute:
+  echo: true
+  warning: false
+  message: false
+  freeze: auto
+---
+```{r}
+#| label: setup
+#| include: false
+set.seed(29)
+
+suppressPackageStartupMessages({
+  library(tidyverse)
+  library(broom)
+  library(scales)
+})
+
+theme_set(theme_minimal(base_size = 18))
+options(dplyr.summarise.inform = FALSE)
+```
+
+
+
+## Categorical Variables: Definition
+<div style="font-size:0.5em">
+
+- categorical variable: variable whose values represent membership in one of a finite set of distinct groups or categories
+- categorical variables: qualitative variables whose values represent membership in one of a finite, mutually exclusive, and/or collectively set of categories
+- each observation belongs to exactly one category and the primary information conveyed is which category the observation falls into, rather than a numerical magnitude
+
+- Categorical variables have a finite set of possible values
+
+  $$
+  Y \in \{1, 2, \dots, k\}
+  $$
+
+  where:
+
+  - $Y$ = categorical random variable [outcome]
+  - $k$ = total number of distinct categories
+
+- Membership interpretation
+
+  - each observation belongs to exactly one category
+  - categories represent biological or clinical states, classifications, or group identities
+  - the observed value identifies category membership, not numerical magnitude
+
+
+</div>
+
+
+## Categorical Variables: Definition
+<div style="font-size:0.5em">
+
+**Population structure implied by categorical variables**
+
+Because each observation must fall into one category, the population can be described by the set of category probabilities:
+
+$$
+p_1, p_2, \dots, p_k
+$$
+
+where:
+
+$$
+p_i = P(Y = i)
+$$
+
+represents the population probability that a randomly selected observation belongs to category $i$
+
+These probabilities describe how biological states are distributed across the population
+
+**Biomedical examples**
+
+- Tumor subtype: Luminal A, Luminal B, HER2‑enriched, Triple‑negative  
+- Treatment response: Complete response, Partial response, No response  
+- Mutation status: Present, Absent  
+- Disease stage: Stage I, II, III, IV  
+
+
+
+</div>
+
+## Categorical Variables as Outcomes
+
+<div style="font-size:0.7em">
+
+- categorical variables can appear as an outcomes
+- the goal of statistical analysis is to model the probability that an observation belongs to each category
+
+Formal structure:
+
+$$
+Y \in \{1, 2, \dots, k\}
+$$
+
+Model describes the following:
+
+$$
+P(Y=i \mid X)
+$$
+
+which represents the probability of category membership given predictors
+
+</div>
+
+## Categorical Variables as Outcomes
+
+<div style="font-size:0.7em">
+
+**Interpretation**:
+
+- outcome represents a biological state that arises from underlying biological and clinical mechanisms
+- statistical model explains how predictors influence the probability of each outcome
+
+**Biomedical examples that explain how predictors influence the probability of biological states**:
+
+- Mutation status (Present vs Absent) modeled as a function of exposure, treatment, or clinical covariates
+- Treatment response category modeled as a function of drug dose, biomarker level, or patient characteristics
+- Cancer subtype modeled as a function of genomic or molecular features
+
+</div>
+
+## Probability Model and Categorical Outcomes
+
+<div style="font-size:0.5em">
+
+- **categorical outcome variables**: when outcomes are categorical the statistical model specifies the probability distribution of the outcome conditional on predictors as follows:
+
+$$
+P(Y=i \mid X), \quad i = 1, 2, \dots, k
+$$
+
+This structure forms the basis of categorical outcome models, which includes the following model:
+
+- Logistic regression (binary outcomes)
+- Multinomial regression (multiple unordered categories)
+- Ordinal regression (ordered categories)
+
+Interpretation of model coefficients:
+
+- Coefficients describe how predictors change the probability of category membership
+- The model explains how biological or clinical variables influence outcome probabilities
+
+</div>
+
+## Categorical Variables as Predictors
+
+<div style="font-size:0.5em">
+
+- **categorical predictors**: when the input variables are categorical they represent group membership that may influence an outcome
+
+Formal structure:
+
+$$
+X \in \{1, 2, \dots, k\}
+$$
+
+The predictor represents classification into groups that may differ in their outcome distributions.
+
+Biomedical examples:
+
+- Treatment group (Drug vs Control) predicting blood pressure
+- Tumor subtype predicting survival time
+- Smoking status predicting disease risk
+
+Interpretation:
+
+- The categorical predictor defines groups
+- The analysis compares outcomes across groups
+- Differences in outcomes reflect biological or clinical differences between categories
+
+</div>
+
+## Categorical data and Probability Models
+
+<div style="font-size:0.5em">
+
+Once a categorical variable is defined $\rightarrow$ specifying how likely each category is to occur
+
+Categorical variable as a **discrete random variable** meaning:
+
+- each possible category has an associated probability
+- probabilities quantify how observations are distributed across categories
+- probabilities satisfy the fundamental constraint:
+
+$$
+\sum_{i=1}^{k} p_i = 1
+$$
+
+
+
+</div>
+
+## From Categories to Probability Models
+
+<div style="font-size:0.7em">
+
+**Biomedical example**
+
+Each possible tumor subtype is as follows where every observation must belong to exactly one category and there are no other possibilities:
+
+Y∈{Luminal A,Luminal B,HER2,Triple-negative}
+
+Suppose population probabilities for a breast cancer sample are:
+
+
+$P(Triple negative)=0.15$
+
+$P(Luminal A)=0.40$
+
+$P(Luminal B)=0.30$
+
+$P(HER2)=0.15$
+
+$P(Triple-negative)=0.15$
+
+
+Sum:
+$$
+0.40+0.30+0.15+0.15=1
+$$
+</div>
+
+## Probability Mass Function (PMF)
+<div style="font-size:0.7em">
+- probability mass function (PMF) provides the complete probabilistic description of a categorical outcome
+- PMF: function that assigns a probability to each possible value of a discrete categorical random variable
+
+Mathematically:
+
+$$
+f(i) = P(Y = i), \quad i = 1, 2, \dots, k
+$$
+
+Meaning of each component:
+
+- $Y$ = categorical random variable
+- $i$ = specific category
+- $P(Y=i)$ = probability that an observation belongs to category $i$
+- $f(i)$ = the PMF evaluated at category $i$
+
+</div>
+
+## Probability Mass Function (PMF)
+<div style="font-size:0.6em">
+Properties of a PMF:
+
+1. Non‑negativity
+
+$$
+P(Y=i) \ge 0
+$$
+
+2. Completeness
+
+$$
+\sum_{i=1}^{k} P(Y=i) = 1
+$$
+
+3. PMF describes how observations are distributed across categories
+
+Examples where PMF represents the probability distribution of biological states:
+
+- Probability a tumor belongs to subtype Luminal A, Luminal B, HER2, or Triple‑negative
+- Probability a patient responds vs does not respond to therapy
+- Probability a sample contains a mutation vs does not contain a mutation
+
+
+</div>
+
+---
+
+
+## Statistical Workflow for Categorical Data
+<div style="font-size:0.7em">
+categorical data analysis follows a framework that can be expressed at three levels
+
+1. **Describe** categories and proportions (tables + plots)  
+2. **Test** hypotheses about distributions or associations (contingency tables)  
+3. **Model** outcomes and predictors using likelihood-based regression (GLMs and extensions)
+</div>
+
+## Statistical Workflow for Categorical Data
+<div style="font-size:0.7em">
+categorical data analysis follows a framework that can be expressed at three levels
+
+1. **Describe** categories and proportions (tables + plots)  
+
+- describe how observations are distributed across categories
+- estimating the probability mass function: $P(Y=i)$
+- summaries estimate how frequently biological states occur in the population
+
+Tools:
+  
+  - frequency tables
+  - proportion tables
+  - bar plots
+
+Examples:
+  
+  - proportion of patients with a mutation
+  - distribution of tumor subtypes
+</div>
+
+## Statistical Workflow for Categorical Data
+<div style="font-size:0.7em">
+categorical data analysis follows a framework that can be expressed at three levels
+
+2. **Test** hypotheses about distributions or associations (contingency tables)  
+
+  - testing Differences in probability distributions - comparing populations
+  - determine whether category probabilities differ across groups
+  - evaluating whether two probability distributions are the same
+  - tests evaluate whether biological state probabilities differ between groups
+
+Tools:
+
+  - contingency tables
+  - chi-square tests
+  - Fisher’s exact test
+
+Examples:
+
+  - whether mutation frequency differs between exposed and unexposed patients
+  - whether treatment response distribution differs between therapies
+</div>
+
+ 
+## Statistical Workflow for Categorical Data
+<div style="font-size:0.7em">
+categorical data analysis follows a framework that can be expressed at three levels
+
+3. **Model** outcomes and predictors using likelihood-based regression (GLMs and extensions)
+
+- models quantify how biological predictors influence outcome probabilities
+- modeling the conditional probability distribution: $P(Y=i | X)$
+
+Statistical tools:
+
+  - logistic regression
+  - multinomial regression
+  - ordinal regression
+</div>
+---
+
+## Describing Categorical Distributions
+
+
+## Example Dataset
+<div style="font-size:0.7em">
+
+- Dataset simulating a study where a drug and a biomarker influence probability of response
+
+```{r, echo=FALSE}
+#| label: simulate-binary
+n <- 300
+dat <- tibble(
+  id = seq_len(n),
+  drug = factor(sample(c("Control","Drug"), n, replace = TRUE),
+                levels = c("Control","Drug")),
+  biomarker = rnorm(n, mean = 0, sd = 1)
+)
+
+# True data-generating mechanism (logistic)
+beta_0   <- -0.8
+beta_drug <- 0.6
+beta_bio  <- 1.1
+
+linpred <- beta_0 + beta_drug*(dat$drug == "Drug") + beta_bio*dat$biomarker
+p <- plogis(linpred)
+
+dat <- dat |> mutate(response = rbinom(n, 1, p),
+                     response = factor(response, levels = c(0,1),
+                                      labels = c("No","Yes")))
+
+```
+
+```{r}
+glimpse(dat)
+```
+
+
+</div>
+
+## Descriptive summaries for categorical variables
+<div style="font-size:0.6em">
+
+- overall counts and proportions
+- group-wise proportions (stratified by a predictor)
+
+Example 1: describes the overall distribution of the outcome in the population
+
+- `n`: number of observations in each category
+- `prop`: proportion in each category
+
+$\hat{P}(Y=No)=0.593$
+$\hat{P}(Y=Yes)=0.407$
+
+```{r}
+#| label: descriptive-1
+dat |>
+  count(response) |>
+  mutate(prop = n / sum(n))
+```
+
+</div>
+
+## Descriptive summaries for categorical variables
+<div style="font-size:0.6em">
+
+
+Example 2: conditional probabilities
+
+$P(Y=i∣drug)$
+
+$\hat{P}(Response | Control)=0.379$
+$\hat{P}(Response | Drug)=0.432$
+
+
+```{r}
+#| label: descriptive-2
+dat |>
+  count(drug, response) |>
+  group_by(drug) |>
+  mutate(prop_within_drug = n / sum(n)) |>
+  ungroup()
+```
+</div>
+
+
+## Descriptive summaries for categorical variables
+<div style="font-size:0.7em">
+
+EDA for categorical variables:
+
+- **bar plots** of counts or proportions
+- **stacked bars** for group comparisons
+- **dot-and-interval** plots for group proportions (when you want uncertainty)
+
+```{r, echo=FALSE}
+#| label: plot-bars
+dat |>
+  count(drug, response) |>
+  group_by(drug) |>
+  mutate(prop = n/sum(n)) |>
+  ggplot(aes(x = drug, y = prop, fill = response)) +
+  geom_col(position = "fill") +
+  scale_y_continuous(labels = percent) +
+  labs(x = "Treatment", y = "Proportion within treatment",
+       title = "Response composition within each treatment arm",
+       fill = "Response")
+```
+
+</div>
+
+
+
+---
+
